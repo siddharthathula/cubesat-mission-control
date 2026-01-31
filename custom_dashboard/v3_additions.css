@@ -1,0 +1,571 @@
+/* ========================================
+   V3.0 ADDITIONS - ESP32-CAM & NEW VIEWS
+   ======================================== */
+
+/* ESP32-CAM Live Stream & Mission Status Row */
+.cam-stream-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.cam-container {
+    position: relative;
+    height: 400px;
+    background: #000;
+}
+
+.cam-container iframe {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-md);
+}
+
+.cam-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.cam-overlay i {
+    font-size: 64px;
+    margin-bottom: var(--spacing-md);
+}
+
+/* Sensor Graphs Grid */
+.graphs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+}
+
+.graphs-grid .chart-panel .panel-body {
+    height: 280px;
+}
+
+/* GPS/Navigation View */
+.gps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+}
+
+.gps-sky-panel {
+    grid-row: span 2;
+}
+
+.sky-plot {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.sky-plot svg {
+    width: 100%;
+    height: auto;
+}
+
+.gps-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.gps-metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.gps-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.gps-value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.gps-unit {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: var(--spacing-sm);
+}
+
+.full-width-gps {
+    grid-column: 1 / -1;
+}
+
+/* Propulsion Control View */
+.propulsion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+}
+
+.full-width-prop {
+    grid-column: 1 / -1;
+}
+
+/* HV Generator & Control Rows */
+.hv-controls,
+.thruster-array,
+.servo-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) 0;
+}
+
+.control-row label {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.control-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 80px;
+    text-align: right;
+}
+
+.control-status.active {
+    color: var(--success);
+}
+
+.control-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    min-width: 60px;
+    text-align: right;
+}
+
+/* Toggle Switches */
+.toggle-switch {
+    position: relative;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #2f3542;
+    transition: .3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked+.toggle-slider {
+    background-color: var(--success);
+}
+
+.toggle-switch input:checked+.toggle-slider:before {
+    transform: translateX(26px);
+}
+
+/* Sliders */
+.voltage-slider,
+.thrust-slider,
+.servo-slider {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-color);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.voltage-slider::-webkit-slider-thumb,
+.thrust-slider::-webkit-slider-thumb,
+.servo-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    cursor: pointer;
+}
+
+.voltage-slider:disabled,
+.thrust-slider:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Thruster Control Units */
+.thruster-control-unit {
+    background: var(--bg-tertiary);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.thruster-control-unit h4 {
+    font-size: 14px;
+    margin-bottom: var(--spacing-md);
+    color: var(--text-primary);
+}
+
+/* Servo Visual Indicators */
+.servo-unit {
+    text-align: center;
+}
+
+.servo-display {
+    width: 80px;
+    height: 80px;
+    margin: var(--spacing-md) auto;
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    position: relative;
+    background: var(--bg-tertiary);
+}
+
+.servo-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 35px;
+    background: var(--accent-blue);
+    transform-origin: bottom center;
+    margin-left: -2px;
+    margin-top: -35px;
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+}
+
+.servo-value {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: var(--spacing-sm);
+}
+
+/* Alert Box */
+.alert-box {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 12px;
+}
+
+.alert-box.warning {
+    background: rgba(255, 152, 0, 0.1);
+    border: 1px solid var(--warning);
+    color: var(--warning);
+}
+
+/* Emergency Panel */
+.emergency-panel .panel-header {
+    border-bottom-color: var(--danger);
+}
+
+.btn-emergency {
+    width: 100%;
+    padding: var(--spacing-lg);
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-primary);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    transition: all var(--transition-fast);
+    margin-bottom: var(--spacing-md);
+}
+
+.btn-emergency:hover {
+    background: #d32f2f;
+    transform: scale(1.02);
+}
+
+.btn-emergency i {
+    font-size: 32px;
+}
+
+.btn-emergency small {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+.emergency-info {
+    background: var(--bg-tertiary);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+}
+
+.emergency-info p {
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-secondary);
+}
+
+.emergency-info ul {
+    margin-left: var(--spacing-lg);
+    color: var(--text-secondary);
+}
+
+/* Bio-Scanner Thermal Display */
+.tech-badge {
+    font-size: 10px;
+    padding: 4px 8px;
+    background: rgba(74, 144, 226, 0.2);
+    border-radius: 4px;
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+.bio-scanner-info {
+    display: flex;
+    gap: var(--spacing-lg);
+}
+
+.scanner-visual {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74, 144, 226, 0.2), transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.scanner-visual i {
+    font-size: 48px;
+    color: var(--accent-blue);
+    z-index: 2;
+}
+
+.thermal-wave {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid var(--accent-blue);
+    animation: thermalPulse 2s infinite;
+}
+
+@keyframes thermalPulse {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+    }
+
+    100% {
+        transform: scale(0.8);
+        opacity: 0.8;
+    }
+}
+
+.scanner-data {
+    flex: 1;
+}
+
+.scanner-science {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--accent-blue);
+}
+
+.scanner-science h4 {
+    font-size: 12px;
+    color: var(--accent-blue);
+    margin-bottom: var(--spacing-sm);
+}
+
+.scanner-science p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-xs);
+}
+
+/* Power Metrics */
+.power-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+/* Mission Statistics Panel */
+.mission-stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.stat-item {
+    background: var(--bg-tertiary);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.stat-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.signal-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 14px;
+}
+
+.bar {
+    width: 3px;
+    background: var(--bg-primary);
+    border-radius: 1px;
+}
+
+.bar.active {
+    background: var(--accent-blue);
+}
+
+.health-bar-container {
+    width: 100%;
+    height: 4px;
+    background: var(--bg-primary);
+    border-radius: 2px;
+    margin-top: var(--spacing-sm);
+    overflow: hidden;
+}
+
+.health-bar-fill {
+    height: 100%;
+    background: var(--success);
+    width: 85%;
+    transition: width 0.5s ease;
+}
+
+/* Safety Center Specifics */
+.safety-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.alert-compact {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.alert-compact i {
+    font-size: 18px;
+    color: var(--text-muted);
+}
+
+.alert-compact.active {
+    border-color: var(--danger);
+    background: rgba(244, 67, 54, 0.05);
+}
+
+.alert-compact.active i {
+    color: var(--danger);
+    animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}

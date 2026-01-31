@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CubeSat Mission Control</title>
+    <script src="openmct.js"></script>
+    <script src="cubesat-plugin.js"></script>
+    <style>
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        const THIRTY_MINUTES = 30 * 60 * 1000;
+
+        // 1. Configure Open MCT
+        openmct.setAssetPath('');
+
+        // 2. Install Defaults (Display Layout, Plots, Time Conductor)
+        openmct.install(openmct.plugins.LocalStorage());
+        openmct.install(openmct.plugins.MyItems());
+        openmct.install(openmct.plugins.Espresso());
+        openmct.install(openmct.plugins.UTCTimeSystem({
+            clock: 'local',
+            timeFormat: 'iso',
+            freq: 1000
+        }));
+        openmct.install(openmct.plugins.ViewLayouts());
+        openmct.install(openmct.plugins.Plot());
+        openmct.install(openmct.plugins.TelemetryTable());
+
+        // 3. Install OUR Custom Plugin
+        openmct.install(CubeSatPlugin());
+
+        // 4. Start the Application
+        openmct.start();
+
+        console.log("Welcome to CubeSat Mission Control");
+    </script>
+</body>
+
+</html>

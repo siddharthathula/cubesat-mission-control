@@ -1,0 +1,139 @@
+# CubeSat Project .gitignore
+
+# ===================================
+# Arduino / ESP32
+# ===================================
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.sym
+*.lss
+*.eep
+*.d
+*.o
+*.a
+
+# Build directories
+build/
+.build/
+.pio/
+.pioenvs/
+.clang_complete
+.gcc-flags.json
+
+# ===================================
+# Python
+# ===================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# ===================================
+# Node.js / npm (OpenMCT)
+# ===================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ===================================
+# IDE / Editor
+# ===================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===================================
+# OS
+# ===================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+desktop.ini
+$RECYCLE.BIN/
+
+# ===================================
+# Project Specific
+# ===================================
+# Temporary test files
+*_test.ino
+*_backup.ino
+*.old
+
+# User configuration (WiFi credentials, etc.)
+config_local.h
+secrets.h
+
+# Log files
+*.log
+logs/
+
+# Compiled firmware
+*.bin
+*.elf
+
+# Large media files (keep small screenshots only)
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Database files
+*.db
+*.sqlite
+
+# Backup files
+*.bak
+*.backup
+*.tmp
+
+# ===================================
+# Documentation Build Artifacts
+# ===================================
+docs/build/
+*.pdf
+*.tex
+
+# ===================================
+# Testing
+# ===================================
+test_results/
+coverage/
+.coverage
+
+# ===================================
+# Deployment
+# ===================================
+deploy/
+.env
+.env.local
+.env.production
+
+# ===================================
+# Custom
+# ===================================
+# Add your custom ignores here
+scratch/
+notes/
+TODO.md
+PRIVATE.md

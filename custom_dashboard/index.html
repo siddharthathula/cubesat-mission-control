@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CubeSat Mission Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="v3_additions.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="mission-badge">
+                <i class="fas fa-satellite"></i>
+                <span>CUBESAT</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="overview">
+                <i class="fas fa-th-large"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#" class="nav-item" data-view="telemetry">
+                <i class="fas fa-chart-line"></i>
+                <span>Telemetry</span>
+            </a>
+            <a href="#" class="nav-item" data-view="graphs">
+                <i class="fas fa-chart-area"></i>
+                <span>Sensor Graphs</span>
+            </a>
+            <a href="#" class="nav-item" data-view="gps">
+                <i class="fas fa-satellite"></i>
+                <span>GPS/Navigation</span>
+            </a>
+            <a href="#" class="nav-item" data-view="globe">
+                <i class="fas fa-globe"></i>
+                <span>Globe Tracking</span>
+            </a>
+            <a href="#" class="nav-item" data-view="propulsion">
+                <i class="fas fa-rocket"></i>
+                <span>Propulsion Control</span>
+            </a>
+            <a href="#" class="nav-item" data-view="diagnostics">
+                <i class="fas fa-cog"></i>
+                <span>Diagnostics</span>
+            </a>
+            <a href="#" class="nav-item" data-view="export">
+                <i class="fas fa-download"></i>
+                <span>Data Export</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection-status">
+                <div class="status-indicator" id="statusIndicator"></div>
+                <div class="status-text">
+                    <div class="status-label">Link Status</div>
+                    <div class="status-value" id="linkStatus">Searching...</div>
+                </div>
+            </div>
+            <div class="signal-strength">
+                <i class="fas fa-signal"></i>
+                <span id="rssiValue">-- dBm</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="mission-title">Mission Control</h1>
+                <div class="session-time" id="sessionTime">Session: 00:00:00</div>
+            </div>
+            <div class="header-right">
+                <div class="header-indicator">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span class="indicator-label">GPS</span>
+                    <span class="indicator-value" id="gpsStatus">NO LOCK</span>
+                </div>
+                <div class="header-indicator">
+                    <i class="fas fa-satellite-dish"></i>
+                    <span class="indicator-label">Packets</span>
+                    <span class="indicator-value" id="packetCount">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Views -->
+        <div class="content-area">
+            <!-- Overview View -->
+            <div class="view active" id="view-overview">
+                <!-- Status Cards Row -->
+                <div class="status-cards">
+                    <div class="status-card">
+                        <div class="card-icon health">
+                            <i class="fas fa-heart-pulse"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">System Health</div>
+                            <div class="card-value" id="systemHealth">95%</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="card-icon gps">
+                            <i class="fas fa-location-dot"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">Position</div>
+                            <div class="card-value" id="positionSummary">--</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="card-icon power">
+                            <i class="fas fa-solar-panel"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">Solar Power</div>
+                            <div class="card-value" id="solarPower">-- V</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="card-icon power">
+                            <i class="fas fa-battery-three-quarters"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">Battery</div>
+                            <div class="card-value" id="batteryVoltage">-- V</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">Ambient Light</div>
+                            <div class="card-value" id="ambientLight">-- lux</div>
+                        </div>
+                    </div>
+                    <div class="status-card">
+                        <div class="card-icon comm">
+                            <i class="fas fa-wifi"></i>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-label">Link Quality</div>
+                            <div class="card-value" id="linkQuality">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESP32-CAM Live Stream & Mission Status Row -->
+                <div class="cam-stream-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-video"></i> ESP32-CAM Live Video Stream</h3>
+                        </div>
+                        <div class="panel-body cam-container">
+                            <img id="camStream" src="http://10.112.78.75/stream"
+                                style="width: 100%; height: 450px; object-fit: contain; background: #000; border-radius: 4px;"
+                                alt="Waiting for stream... (Close other tabs)">
+                            <div class="cam-overlay" id="camOverlay">
+                                <i class="fas fa-video-slash"></i>
+                                <p>No Video Signal</p>
+                                <small>ESP32-CAM Stream: 10.112.78.75</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mission Statistics Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-microchip"></i> Mission Control Status</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="mission-stats">
+                                <div class="stat-item">
+                                    <div class="stat-header">
+                                        <span class="stat-title">Mission Duration</span>
+                                        <i class="fas fa-clock" style="color: var(--accent-blue);"></i>
+                                    </div>
+                                    <div class="stat-value" id="missionDuration">00:00:00</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-header">
+                                        <span class="stat-title">Signal Quality</span>
+                                        <div class="signal-bars" id="signalBars">
+                                            <div class="bar active" style="height: 4px;"></div>
+                                            <div class="bar active" style="height: 7px;"></div>
+                                            <div class="bar active" style="height: 10px;"></div>
+                                            <div class="bar" style="height: 14px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="stat-value" id="snrValue">-- dB</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-header">
+                                        <span class="stat-title">System Integrity</span>
+                                        <span class="status-badge"
+                                            style="background: var(--success); font-size: 10px;">NOMINAL</span>
+                                    </div>
+                                    <div class="stat-value">85%</div>
+                                    <div class="health-bar-container">
+                                        <div class="health-bar-fill" id="healthBar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Data Grid -->
+                <div class="data-grid">
+                    <!-- Attitude Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Attitude & Orientation</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="attitude-display">
+                                <div class="cube-container">
+                                    <div class="cube" id="attitudeCube">
+                                        <div class="face front"></div>
+                                        <div class="face back"></div>
+                                        <div class="face right"></div>
+                                        <div class="face left"></div>
+                                        <div class="face top"></div>
+                                        <div class="face bottom"></div>
+                                    </div>
+                                </div>
+                                <div class="attitude-values">
+                                    <div class="value-row">
+                                        <span class="value-label">Pitch</span>
+                                        <span class="value-data" id="pitchValue">0.0°</span>
+                                    </div>
+                                    <div class="value-row">
+                                        <span class="value-label">Roll</span>
+                                        <span class="value-data" id="rollValue">0.0°</span>
+                                    </div>
+                                    <div class="value-row">
+                                        <span class="value-label">Yaw</span>
+                                        <span class="value-data" id="yawValue">0.0°</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Environmental Sensors -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Environmental Sensors</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="sensor-gauges">
+                                <!-- Temperature -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="tempGauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="tempGaugeFill">
+                                            </circle>
+                                        </svg>
+                                        <div class="gauge-value" id="tempValue">--</div>
+                                    </div>
+                                    <div class="gauge-label">Temperature (°C)</div>
+                                </div>
+                                <!-- Pressure -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="pressGauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="pressGaugeFill">
+                                            </circle>
+                                        </svg>
+                                        <div class="gauge-value" id="pressValue">--</div>
+                                    </div>
+                                    <div class="gauge-label">Pressure (hPa)</div>
+                                </div>
+                                <!-- Altitude -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="altGauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="altGaugeFill">
+                                            </circle>
+                                        </svg>
+                                        <div class="gauge-value" id="altValue">--</div>
+                                    </div>
+                                    <div class="gauge-label">Altitude (m)</div>
+                                </div>
+                                <!-- Light -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="luxGauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="luxGaugeFill">
+                                            </circle>
+                                        </svg>
+                                        <div class="gauge-value" id="luxValue">--</div>
+                                    </div>
+                                    <div class="gauge-label">Light (lux)</div>
+                                </div>
+                                <!-- MQ135 Air Quality -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="mq135Gauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="mq135GaugeFill"
+                                                style="stroke: #9b59b6;"></circle>
+                                        </svg>
+                                        <div class="gauge-value" id="mq135Value">--</div>
+                                    </div>
+                                    <div class="gauge-label">Air Quality (PPM)</div>
+                                </div>
+                                <!-- MQ7 CO -->
+                                <div class="gauge-item">
+                                    <div class="gauge-circle" id="mq7Gauge">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
+                                            <circle class="gauge-fill" cx="50" cy="50" r="45" id="mq7GaugeFill"
+                                                style="stroke: #e74c3c;"></circle>
+                                        </svg>
+                                        <div class="gauge-value" id="mq7Value">--</div>
+                                    </div>
+                                    <div class="gauge-label">CO Level (PPM)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Safety & Alerts Center (FILLS THE 3RD GRID BOX) -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-shield-alt"></i> Safety & Signals</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="safety-center">
+                                <div class="alert-compact" id="flameAlert">
+                                    <i class="fas fa-fire"></i>
+                                    <div class="alert-info">
+                                        <div class="card-label">Flame Sensor</div>
+                                        <div class="alert-status">SCANNING...</div>
+                                    </div>
+                                </div>
+                                <div class="alert-compact" id="pirAlert">
+                                    <i class="fas fa-user-secret"></i>
+                                    <div class="alert-info">
+                                        <div class="card-label">Bio-Scanner</div>
+                                        <div class="alert-status">NO MOTION</div>
+                                    </div>
+                                </div>
+                                <div class="emergency-shutoff" style="margin-top: var(--spacing-md);">
+                                    <button class="btn-danger"
+                                        onclick="sendCommand('EMERGENCY', { action: 'SHUTDOWN' })">
+                                        <i class="fas fa-power-off"></i> EMERGENCY STOP
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Log -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Recent Events</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="events-log" id="eventsLog">
+                            <div class="event-item">
+                                <span class="event-time">--:--:--</span>
+                                <span class="event-text">Awaiting telemetry...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3>Altitude & Temperature Trends</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="timeSeriesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3>Spectral Analysis</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="spectralChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End view-overview -->
+
+            <!-- Telemetry View -->
+            <div class="view" id="view-telemetry">
+                <div class="panel full-panel">
+                    <div class="panel-header">
+                        <h3>Live Telemetry Stream</h3>
+                        <button class="btn-secondary" onclick="exportTelemetry()">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="telemetry-table-container">
+                            <table class="telemetry-table" id="telemetryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Parameter</th>
+                                        <th>Value</th>
+                                        <th>Unit</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="telemetryTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensor Graphs View -->
+            <div class="view" id="view-graphs">
+                <div class="graphs-grid">
+                    <!-- Accelerometer XYZ Graph -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-arrows-alt"></i> Accelerometer (X, Y, Z)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="accelChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gyroscope XYZ Graph -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-rotate"></i> Gyroscope (X, Y, Z)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="gyroChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- RGB Individual Graphs -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #f44336;"><i class="fas fa-circle"></i> Red Channel Spectrum</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="redChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #4caf50;"><i class="fas fa-circle"></i> Green Channel Spectrum</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="greenChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #4a90e2;"><i class="fas fa-circle"></i> Blue Channel Spectrum</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="blueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Temperature & Pressure Combined -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-temperature-half"></i> Environmental (Temp & Pressure)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="envChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- MQ135 Air Quality -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #9b59b6;"><i class="fas fa-wind"></i> Air Quality (MQ135)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="mq135Chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- MQ7 CO Level -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #e74c3c;"><i class="fas fa-smog"></i> Carbon Monoxide (MQ7)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="mq7Chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bio Scan Activity -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header">
+                            <h3 style="color: #e67e22;"><i class="fas fa-running"></i> Bio-Scan Activity (PIR)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="pirChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GPS/Navigation View (u-blox u-center style) -->
+            <div class="view" id="view-gps">
+                <div class="gps-grid">
+                    <!-- GPS Satellite Sky View -->
+                    <div class="panel gps-sky-panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-satellite-dish"></i> Satellite Sky View</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="sky-plot" id="skyPlot">
+                                <svg viewBox="-120 -120 240 240" id="skyPlotSvg">
+                                    <!-- Concentric circles for elevation -->
+                                    <circle cx="0" cy="0" r="100" fill="none" stroke="#2f3542" stroke-width="1" />
+                                    <circle cx="0" cy="0" r="66" fill="none" stroke="#2f3542" stroke-width="1" />
+                                    <circle cx="0" cy="0" r="33" fill="none" stroke="#2f3542" stroke-width="1" />
+                                    <!-- Cardinal directions -->
+                                    <text x="0" y="-105" text-anchor="middle" fill="#9ba3af" font-size="10">N</text>
+                                    <text x="105" y="5" text-anchor="start" fill="#9ba3af" font-size="10">E</text>
+                                    <text x="0" y="115" text-anchor="middle" fill="#9ba3af" font-size="10">S</text>
+                                    <text x="-105" y="5" text-anchor="end" fill="#9ba3af" font-size="10">W</text>
+                                    <!-- Satellites will be plotted here by JS -->
+                                    <g id="satelliteMarkers"></g>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPS Metrics & Data -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-map-pin"></i> Position Data</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="gps-metrics">
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Latitude</span>
+                                    <span class="gps-value" id="gpsLatitude">0.000000°</span>
+                                    <span class="gps-unit">decimal degrees</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Longitude</span>
+                                    <span class="gps-value" id="gpsLongitude">0.000000°</span>
+                                    <span class="gps-unit">decimal degrees</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Altitude (MSL)</span>
+                                    <span class="gps-value" id="gpsAltitudeMSL">0.0 m</span>
+                                    <span class="gps-unit">meters above sea level</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Ground Speed</span>
+                                    <span class="gps-value" id="gpsGroundSpeed">0.0 km/h</span>
+                                    <span class="gps-unit">kilometers per hour</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Satellites Tracked</span>
+                                    <span class="gps-value" id="gpsSatsTracked">0</span>
+                                    <span class="gps-unit">visible</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">HDOP</span>
+                                    <span class="gps-value" id="gpsHDOP">--</span>
+                                    <span class="gps-unit">horizontal precision</span>
+                                </div>
+                                <div class="gps-metric-row">
+                                    <span class="gps-label">Fix Type</span>
+                                    <span class="gps-value" id="gpsFixType">NO FIX</span>
+                                    <span class="gps-unit">2D/3D</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPS Path History -->
+                    <div class="panel full-width-gps">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-route"></i> Track History</h3>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="gpsTrackChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Globe View -->
+            <div class="view" id="view-globe">
+                <div class="globe-container">
+                    <div class="globe-canvas" id="globeViz"></div>
+                    <div class="globe-sidebar">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>GPS Metrics</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="metric-row">
+                                    <span class="metric-label">Latitude</span>
+                                    <span class="metric-value" id="latValue">0.00000°</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Longitude</span>
+                                    <span class="metric-value" id="lonValue">0.00000°</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Altitude (GPS)</span>
+                                    <span class="metric-value" id="gpsAltValue">0 m</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Speed</span>
+                                    <span class="metric-value" id="speedValue">0 km/h</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Satellites</span>
+                                    <span class="metric-value" id="satsValue">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Propulsion Control View -->
+            <div class="view" id="view-propulsion">
+                <div class="propulsion-grid">
+                    <!-- MOSFET High Voltage Generator Controls -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-bolt"></i> High Voltage Generator (MOSFET)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="hv-controls">
+                                <div class="control-row">
+                                    <label>HV Generator Power</label>
+                                    <div class="toggle-switch">
+                                        <input type="checkbox" id="hvGeneratorToggle"
+                                            onchange="toggleHVGenerator(this)">
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                    <span class="control-status" id="hvStatus">OFF</span>
+                                </div>
+                                <div class="control-row">
+                                    <label>Voltage Output</label>
+                                    <input type="range" min="0" max="100" value="0" class="voltage-slider"
+                                        id="hvVoltageSlider" oninput="updateHVVoltage(this.value)" disabled>
+                                    <span class="control-value" id="hvVoltageValue">0 kV</span>
+                                </div>
+                                <div class="alert-box warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span>High voltage operation - Exercise extreme caution</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ionic Thruster Array Controls -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-fire"></i> Ionic Thruster Array</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="thruster-array">
+                                <div class="thruster-control-unit">
+                                    <h4>Left Engine</h4>
+                                    <div class="control-row">
+                                        <label>Power</label>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" id="thrusterLeftToggle"
+                                                onchange="toggleThruster('left', this)">
+                                            <span class="toggle-slider"></span>
+                                        </div>
+                                        <span class="control-status" id="thrusterLeftStatus">STANDBY</span>
+                                    </div>
+                                    <div class="control-row">
+                                        <label>Thrust Level (%)</label>
+                                        <input type="range" min="0" max="100" value="0" class="thrust-slider"
+                                            id="thrustLeftSlider" oninput="updateThrust('left', this.value)" disabled>
+                                        <span class="control-value" id="thrustLeftValue">0%</span>
+                                    </div>
+                                </div>
+                                <div class="thruster-control-unit">
+                                    <h4>Right Engine</h4>
+                                    <div class="control-row">
+                                        <label>Power</label>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" id="thrusterRightToggle"
+                                                onchange="toggleThruster('right', this)">
+                                            <span class="toggle-slider"></span>
+                                        </div>
+                                        <span class="control-status" id="thrusterRightStatus">STANDBY</span>
+                                    </div>
+                                    <div class="control-row">
+                                        <label>Thrust Level (%)</label>
+                                        <input type="range" min="0" max="100" value="0" class="thrust-slider"
+                                            id="thrustRightSlider" oninput="updateThrust('right', this.value)" disabled>
+                                        <span class="control-value" id="thrustRightValue">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TVC Servo Controls -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-arrows-alt-h"></i> Thrust Vector Control (Servos)</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="servo-controls">
+                                <div class="servo-unit">
+                                    <label>Left Servo Angle</label>
+                                    <div class="servo-display">
+                                        <div class="servo-indicator" id="servoLeftIndicator"
+                                            style="transform: rotate(0deg);"></div>
+                                    </div>
+                                    <input type="range" min="45" max="135" value="90" class="servo-slider"
+                                        id="servoLeftSlider" oninput="updateServo('left', this.value)">
+                                    <span class="servo-value" id="servoLeftValue">90°</span>
+                                </div>
+                                <div class="servo-unit">
+                                    <label>Right Servo Angle</label>
+                                    <div class="servo-display">
+                                        <div class="servo-indicator" id="servoRightIndicator"
+                                            style="transform: rotate(0deg);"></div>
+                                    </div>
+                                    <input type="range" min="45" max="135" value="90" class="servo-slider"
+                                        id="servoRightSlider" oninput="updateServo('right', this.value)">
+                                    <span class="servo-value" id="servoRightValue">90°</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Shutdown -->
+                    <div class="panel emergency-panel full-width-prop">
+                        <div class="panel-header" style="border-color: #f44336;">
+                            <h3><i class="fas fa-power-off"></i> EMERGENCY SYSTEMS</h3>
+                        </div>
+                        <div class="panel-body">
+                            <button class="btn-emergency" onclick="emergencyShutdown()">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>EMERGENCY SHUTDOWN</span>
+                                <small>Immediately cuts all power to propulsion systems</small>
+                            </button>
+                            <div class="emergency-info">
+                                <p><i class="fas fa-info-circle"></i> This will:</p>
+                                <ul>
+                                    <li>Disable HV generator</li>
+                                    <li>Power down all thrusters</li>
+                                    <li>Center all servos to 90°</li>
+                                    <li>Require manual system restart</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostics View -->
+            <div class="view" id="view-diagnostics">
+                <div class="data-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-satellite"></i> System Power Status</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="power-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Solar Panel Voltage</span>
+                                    <span class="metric-value" id="diagSolarVoltage">-- V</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Battery Voltage</span>
+                                    <span class="metric-value" id="diagBatteryVoltage">-- V</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Solar Power Generation</span>
+                                    <span class="metric-value" id="diagSolarPower">-- W</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Battery Charge Level</span>
+                                    <span class="metric-value" id="diagBatteryLevel">--%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-radiation"></i> Thermal Bio-Scanner</h3>
+                            <span class="tech-badge">Infrared Spectrum</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="bio-scanner-info">
+                                <div class="scanner-visual" id="bioScannerVisual">
+                                    <div class="thermal-wave"></div>
+                                    <i class="fas fa-user-astronaut"></i>
+                                </div>
+                                <div class="scanner-data">
+                                    <div class="alert-item" id="bioScanAlert">
+                                        <i class="fas fa-person-walking"></i>
+                                        <span>Thermal Signature Detection</span>
+                                        <span class="alert-status">NO SIGNATURE</span>
+                                    </div>
+                                    <div class="scanner-science">
+                                        <h4>Physics Principle:</h4>
+                                        <p><strong>Passive IR Detection</strong> at 9.4μm wavelength</p>
+                                        <p>Detects thermal radiation from warm-blooded organisms (37°C) against cooler
+                                            ambient background (25°C)</p>
+                                        <p><strong>Application:</strong> Bio-Life detection in disaster zones, satellite
+                                            thermal imaging</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-shield-alt"></i> Safety Alerts</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="alert-indicators">
+                                <div class="alert-item" id="flameAlert">
+                                    <i class="fas fa-fire"></i>
+                                    <span>Flame Detection</span>
+                                    <span class="alert-status">NO FIRE</span>
+                                </div>
+                                <div class="alert-item" id="tempAlert">
+                                    <i class="fas fa-temperature-high"></i>
+                                    <span>Critical Temperature</span>
+                                    <span class="alert-status">NORMAL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export View -->
+            <div class="view" id="view-export">
+                <div class="panel full-panel">
+                    <div class="panel-header">
+                        <h3>Data Export</h3>
+                    </div>
+                    <div class="panel-body export-options">
+                        <div class="export-card">
+                            <i class="fas fa-file-csv"></i>
+                            <h4>CSV Export</h4>
+                            <p>Export all telemetry data for MATLAB/Excel analysis</p>
+                            <button class="btn-primary" onclick="exportData()">Download CSV</button>
+                        </div>
+                        <div class="export-card">
+                            <i class="fas fa-database"></i>
+                            <h4>Data Statistics</h4>
+                            <p>Packets received: <span id="exportPackets">0</span></p>
+                            <p>Session duration: <span id="exportDuration">00:00:00</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End view-export -->
+        </div> <!-- End content-area -->
+    </main>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
