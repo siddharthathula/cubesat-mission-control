@@ -425,25 +425,7 @@ npm start
 
 ---
 
-## 🎥 Live Demo
-
-### Video Walkthrough
-[![YouTube Demo](https://img.youtube.com/vi/YOUR_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
-
-### Online Demo (Read-Only)
-🔗 [https://your-demo-link.com](https://your-demo-link.com)
-
 ---
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
 
 ### Development Guidelines
 
@@ -481,11 +463,6 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell...
 
 ---
 
-## 📞 Contact & Support
-
-- **Issues:** [GitHub Issues](https://github.com/yourusername/cubesat-dashboard/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/yourusername/cubesat-dashboard/discussions)
-- **Email:** your.email@example.com
 
 ---
 
